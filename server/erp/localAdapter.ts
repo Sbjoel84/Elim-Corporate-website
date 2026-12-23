@@ -2,8 +2,11 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { randomInt } from 'crypto';
 import type { InquiryRequest, PublicOrder } from '../../shared/types';
-import { type ErpAdapter, type ValidatedOrder, samePhone } from './adapter';
+import { type ErpAdapter, type ReceiptFile, type ValidatedOrder, samePhone } from './adapter';
 import { LOCAL_CATALOGUE } from './localCatalogue';
+
+// Sample account for development: replace it with the real one in Elim-OS.
+const MOCK_BANK = { bankName: 'Sample Bank (demo only)', accountName: 'Elim Table Water Ltd', accountNumber: '0123456789' };
 
 interface StoredInquiry extends InquiryRequest {
   reference: string;
@@ -42,20 +45,37 @@ export class LocalAdapter implements ErpAdapter {
         createdAt: now,
         status: 'NEW',
         statusHistory: [{ status: 'NEW', changedAt: now, notes: 'Booking received from website.' }],
+        paymentStatus: 'UNPAID',
         ...order,
       };
       orders.push(created);
       await this.write('orders.json', orders);
-      return created;
+      return { ...created, bankAccount: MOCK_BANK };
     });
   }
 
   async findOrder(orderReference: string, phoneNumber: string) {
     const orders = await this.read<PublicOrder[]>('orders.json', []);
     const ref = orderReference.trim().toUpperCase();
-    return (
-      orders.find((o) => o.orderReference === ref && samePhone(o.customer.phoneNumber, phoneNumber)) ?? null
-    );
+    const found = orders.find((o) => o.orderReference === ref && samePhone(o.customer.phoneNumber, phoneNumber));
+    return found ? { ...found, paymentStatus: found.paymentStatus ?? 'UNPAID', bankAccount: MOCK_BANK } : null;
+  }
+
+  async submitReceipt(orderReference: string, phoneNumber: string, file: ReceiptFile) {
+    return this.serialized(async () => {
+      const orders = await this.read<PublicOrder[]>('orders.json', []);
+      const ref = orderReference.trim().toUpperCase();
+      const order = orders.find((o) => o.orderReference === ref && samePhone(o.customer.phoneNumber, phoneNumber));
+      if (!order) return null;
+      const dir = path.join(this.dataDir, 'receipts');
+      await fs.mkdir(dir, { recursive: true });
+      const ext = file.mimeType === 'application/pdf' ? 'pdf' : file.mimeType === 'image/png' ? 'png' : 'jpg';
+      await fs.writeFile(path.join(dir, `${order.orderReference}-${Date.now()}.${ext}`), Buffer.from(file.base64, 'base64'));
+      order.paymentStatus = 'SUBMITTED';
+      order.statusHistory.push({ status: order.status, changedAt: new Date().toISOString(), notes: 'Payment receipt uploaded.' });
+      await this.write('orders.json', orders);
+      return { ...order, bankAccount: MOCK_BANK };
+    });
   }
 
   async createInquiry(inquiry: InquiryRequest) {

@@ -20,6 +20,7 @@ import {
 import type { CartItem, CustomerInfo, DeliveryMethod, PublicOrder } from '../../shared/types';
 import { calculateDeliveryFee, FACTORY_ADDRESS, findDeliveryZone } from '../../shared/pricing';
 import { DeliveryZoneSelect } from './DeliveryZoneSelect';
+import { PaymentPanel } from './PaymentPanel';
 import { api, ApiError } from '../lib/api';
 
 interface CheckoutModalProps {
@@ -257,11 +258,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </ul>
               </div>
 
-              {completedOrder.paymentStatus && (
-                <p className="text-xs font-semibold text-[#102A56] bg-[#EAF4FF] rounded-xl p-3">
-                  To pay, choose "Track This Order Now" to see the account details and upload your receipt.
-                </p>
-              )}
+              <div className="text-left">
+                <PaymentPanel
+                  order={completedOrder}
+                  phone={completedOrder.customer.phoneNumber}
+                  onUpdated={setCompletedOrder}
+                />
+              </div>
 
               {/* Actions */}
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">

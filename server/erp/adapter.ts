@@ -12,6 +12,12 @@ export interface ValidatedOrder {
   totalAmount: number;
 }
 
+export interface ReceiptFile {
+  fileName: string;
+  mimeType: 'image/jpeg' | 'image/png' | 'application/pdf';
+  base64: string;
+}
+
 /**
  * Everything the website needs from the ERP. To connect the company's ERP,
  * write a class that implements this interface (e.g. server/erp/<name>Adapter.ts)
@@ -31,6 +37,12 @@ export interface ErpAdapter {
    * BOTH the reference and the customer's phone number match.
    */
   findOrder(orderReference: string, phoneNumber: string): Promise<PublicOrder | null>;
+
+  /**
+   * Attaches a payment receipt to an order; null when reference and phone do
+   * not match. Without it, the website offers no receipt upload.
+   */
+  submitReceipt?(orderReference: string, phoneNumber: string, file: ReceiptFile): Promise<PublicOrder | null>;
 
   /** Records a contact / distributor / bulk-order enquiry. */
   createInquiry(inquiry: InquiryRequest): Promise<{ reference: string }>;
@@ -52,6 +64,15 @@ export async function getErpAdapter(): Promise<ErpAdapter> {
     case 'local': {
       const { LocalAdapter } = await import('./localAdapter');
       adapter = new LocalAdapter(process.env.DATA_DIR || 'data');
+      break;
+    }
+    case 'supabase': {
+      const { SupabaseAdapter } = await import('./supabaseAdapter');
+      const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, WEBSITE_API_KEY } = process.env;
+      if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY || !WEBSITE_API_KEY) {
+        throw new Error('ERP_ADAPTER=supabase needs SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and WEBSITE_API_KEY');
+      }
+      adapter = new SupabaseAdapter(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, WEBSITE_API_KEY);
       break;
     }
     // case 'myerp': {

@@ -257,6 +257,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </ul>
               </div>
 
+              {completedOrder.paymentStatus && (
+                <p className="text-xs font-semibold text-[#102A56] bg-[#EAF4FF] rounded-xl p-3">
+                  To pay, choose "Track This Order Now" to see the account details and upload your receipt.
+                </p>
+              )}
+
               {/* Actions */}
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
                 <a

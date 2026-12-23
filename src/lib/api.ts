@@ -35,6 +35,12 @@ export const api = {
       `/orders/track?ref=${encodeURIComponent(ref.trim())}&phone=${encodeURIComponent(phone.trim())}`
     ),
 
+  uploadReceipt: (ref: string, phone: string, fileName: string, data: string) =>
+    request<PublicOrder>('/orders/receipt', {
+      method: 'POST',
+      body: JSON.stringify({ ref, phone, fileName, data }),
+    }),
+
   submitInquiry: (inquiry: InquiryRequest) =>
     request<{ reference: string }>('/inquiries', { method: 'POST', body: JSON.stringify(inquiry) }),
 };

@@ -119,6 +119,11 @@ export interface PublicOrder {
   subtotal: number;
   deliveryFee: number;
   totalAmount: number;
+  /** Set only when the order system accepts receipt uploads. */
+  paymentStatus?: 'UNPAID' | 'SUBMITTED' | 'APPROVED' | 'REJECTED';
+  /** Why the last receipt was not accepted. */
+  paymentNote?: string;
+  bankAccount?: { bankName: string; accountName: string; accountNumber: string };
 }
 
 /** Body of POST /api/orders. Prices are NOT trusted from the browser. */

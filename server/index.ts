@@ -5,7 +5,7 @@ import { createServer as createHttpServer } from 'http';
 import { networkInterfaces } from 'os';
 import path from 'path';
 import { ErpUserError, getErpAdapter } from './erp/adapter';
-import { validateInquiry, validateOrder, ValidationError } from './validation';
+import { validateInquiry, validateOrder, validateReceipt, ValidationError } from './validation';
 import { PAGES } from '../src/lib/pages';
 
 const isDev = process.argv.includes('--dev');
@@ -17,6 +17,8 @@ app.disable('x-powered-by');
 // Set TRUST_PROXY=true when running behind a reverse proxy / load balancer,
 // so rate limiting sees the real visitor IP.
 if (process.env.TRUST_PROXY === 'true') app.set('trust proxy', 1);
+// Receipt uploads are larger than any other request.
+app.use('/api/orders/receipt', express.json({ limit: '6mb' }));
 app.use(express.json({ limit: '50kb' }));
 
 // --- Simple per-IP rate limit for the public API ---------------------------
@@ -83,6 +85,20 @@ api.get('/orders/track', rateLimit(20, 60_000), async (req, res, next) => {
   }
 });
 
+api.post('/orders/receipt', rateLimit(5, 60_000), async (req, res, next) => {
+  try {
+    const erp = await getErpAdapter();
+    if (!erp.submitReceipt) return res.status(404).json({ error: 'Receipt upload is not available.' });
+    const { ref, phone, file } = validateReceipt(req.body);
+    const order = await erp.submitReceipt(ref, phone, file);
+    if (!order) return res.status(404).json({ error: 'No booking found with that reference and phone number.' });
+    res.set('Cache-Control', 'no-store');
+    res.json(order);
+  } catch (err) {
+    next(err);
+  }
+});
+
 api.post('/inquiries', rateLimit(5, 60_000), async (req, res, next) => {
   try {
     const erp = await getErpAdapter();
@@ -98,6 +114,7 @@ api.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
   if (err instanceof ErpUserError) return res.status(err.status).json({ error: err.message });
   if ((err as any)?.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid request.' });
+  if ((err as any)?.type === 'entity.too.large') return res.status(413).json({ error: 'That file is too large.' });
   console.error('[api]', err);
   res.status(502).json({
     error: 'We could not reach our order system. Please try again shortly or call +234 816 639 9794.',

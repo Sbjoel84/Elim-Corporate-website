@@ -71,6 +71,21 @@ To connect the ERP, write one class that implements this interface, register it 
 
 Until then the **local** adapter is used. It saves bookings and enquiries to JSON files in `data/`. **It is for development only.** Nobody is notified of new bookings, and booking statuses never change.
 
+## Online orders in Elim-OS
+
+With `ERP_ADAPTER=supabase`, bookings, payment receipts and enquiries are saved in the Elim-OS database. Staff handle them there: **Sales Manager** (confirm, approve payment) and **Delivery Vouchers** (Accounting).
+
+To switch it on:
+
+1. In Elim-OS, run the two `20261224*_web_order*.sql` migrations, **one after the other, as two separate runs**, and deploy Elim-OS.
+2. Make a long random secret (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`).
+3. In the Supabase SQL editor, store its hash:
+   `update public.web_settings set api_key_hash = encode(sha256(convert_to('THE_SECRET','UTF8')),'hex');`
+4. In Render (this website), set `ERP_ADAPTER=supabase`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `WEBSITE_API_KEY` (the secret). Also change `ERP_ADAPTER` in `render.yaml`, or a Blueprint sync will set it back to `local`.
+5. In Elim-OS, enter the bank account on the Sales Manager page.
+
+Bookings already saved by the local adapter are not moved across.
+
 ## Images
 
 Run `npm run optimize-images` after adding photos. It resizes and compresses everything in `public/assets` and `src/assets/images` in place. Original full-size photos are in git history (commit `ac20cce`).

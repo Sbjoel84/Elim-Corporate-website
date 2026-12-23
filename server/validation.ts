@@ -6,7 +6,7 @@ import {
   findDeliveryZone,
   minOrderQuantity,
 } from '../shared/pricing';
-import type { ValidatedOrder } from './erp/adapter';
+import type { ReceiptFile, ValidatedOrder } from './erp/adapter';
 
 export class ValidationError extends Error {}
 
@@ -136,4 +136,25 @@ export function validateInquiry(body: any): InquiryRequest {
     state: str(body.state, 'State', { required: true, max: 50 }),
     message: str(body.message, 'Message', { max: 3000 }),
   };
+}
+
+const MAX_RECEIPT_BYTES = 4 * 1024 * 1024;
+// The type is read from the file's first bytes, not from what the browser says.
+const RECEIPT_TYPES: { mimeType: ReceiptFile['mimeType']; magic: number[] }[] = [
+  { mimeType: 'image/jpeg', magic: [0xff, 0xd8, 0xff] },
+  { mimeType: 'image/png', magic: [0x89, 0x50, 0x4e, 0x47] },
+  { mimeType: 'application/pdf', magic: [0x25, 0x50, 0x44, 0x46] },
+];
+
+export function validateReceipt(body: any): { ref: string; phone: string; file: ReceiptFile } {
+  if (!body || typeof body !== 'object') throw new ValidationError('Invalid request.');
+  const ref = str(body.ref, 'Booking reference', { required: true, max: 40 });
+  const phoneNumber = phone(body.phone);
+  if (typeof body.data !== 'string') throw new ValidationError('Choose your payment receipt.');
+  const bytes = Buffer.from(body.data, 'base64');
+  if (bytes.length > MAX_RECEIPT_BYTES) throw new ValidationError('The file must be 4 MB or smaller.');
+  const type = RECEIPT_TYPES.find((t) => t.magic.every((b, i) => bytes[i] === b));
+  if (!type) throw new ValidationError('Upload a JPG, PNG or PDF file.');
+  const fileName = str(body.fileName, 'File name', { max: 200 }) || 'receipt';
+  return { ref, phone: phoneNumber, file: { fileName, mimeType: type.mimeType, base64: bytes.toString('base64') } };
 }

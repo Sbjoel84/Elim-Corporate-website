@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import type { PublicOrder } from '../../shared/types';
 import { api, ApiError } from '../lib/api';
+import { PaymentPanel } from './PaymentPanel';
 import { DeliveryMilestoneTracker } from './DeliveryMilestoneTracker';
 
 interface OrderTrackingModalProps {
@@ -179,6 +180,8 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
 
               {/* Step-by-Step Delivery Milestone Tracker */}
               <DeliveryMilestoneTracker order={foundOrder} />
+
+              <PaymentPanel order={foundOrder} phone={phone} onUpdated={setFoundOrder} />
 
               {/* Delivery and Products Details */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">

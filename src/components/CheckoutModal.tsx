@@ -283,13 +283,19 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </ul>
               </div>
 
-              <div className="text-left">
-                <PaymentPanel
-                  order={completedOrder}
-                  phone={completedOrder.customer.phoneNumber}
-                  onUpdated={setCompletedOrder}
-                />
-              </div>
+              {completedOrder.paymentStatus === 'SUBMITTED' ? (
+                <p className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                  Your payment receipt has been received. Our team will confirm it shortly.
+                </p>
+              ) : (
+                <div className="text-left">
+                  <PaymentPanel
+                    order={completedOrder}
+                    phone={completedOrder.customer.phoneNumber}
+                    onUpdated={setCompletedOrder}
+                  />
+                </div>
+              )}
 
               {/* Actions */}
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">

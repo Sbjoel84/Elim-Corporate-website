@@ -76,21 +76,28 @@ export const PaymentPanel: React.FC<{
         <p className="font-semibold text-rose-700">Your receipt was not accepted: {order.paymentNote}</p>
       )}
 
-      <input
-        type="file"
-        accept="image/jpeg,image/png,application/pdf"
-        aria-label="Payment receipt"
-        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-        className="block w-full text-xs"
-      />
+      <label className="flex items-center justify-between gap-3 w-full px-3 py-2.5 bg-white border border-dashed border-[#2563D9] rounded-lg cursor-pointer hover:bg-[#EAF4FF]">
+        <span className="font-semibold text-[#2563D9]">Step 1: Choose your receipt (JPG, PNG or PDF)</span>
+        <span className="text-[#536174] truncate max-w-[45%]">{file ? file.name : 'No file chosen'}</span>
+        <input
+          type="file"
+          accept="image/jpeg,image/png,application/pdf"
+          aria-label="Payment receipt"
+          onChange={(e) => {
+            setFile(e.target.files?.[0] ?? null);
+            setError('');
+          }}
+          className="sr-only"
+        />
+      </label>
       <button
         type="button"
         onClick={upload}
-        disabled={busy || !file}
+        disabled={busy}
         className="w-full flex items-center justify-center gap-2 py-2.5 bg-[#2563D9] hover:bg-[#1D4ED8] disabled:opacity-50 text-white font-semibold rounded-lg cursor-pointer"
       >
         <Upload className="w-4 h-4" />
-        {busy ? 'Uploading...' : 'Upload payment receipt (JPG, PNG or PDF)'}
+        {busy ? 'Uploading...' : 'Step 2: Upload payment receipt'}
       </button>
       {error && <p className="text-rose-700 font-semibold">{error}</p>}
     </div>

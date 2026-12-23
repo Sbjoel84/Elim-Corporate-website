@@ -8,7 +8,7 @@ interface HeroSlide {
   subtitle: string;
   imageUrl: string;
   productId: string;
-  /** Show the whole photo (for tall shots) over a blurred copy, instead of cropping. */
+  /** Show the whole picture, clear of the buttons and caption, over a blurred copy. */
   fitWhole?: boolean;
   /** Designed product flier: shown uncropped, without zoom or dark scrim. */
   isFlier?: boolean;
@@ -21,8 +21,9 @@ const HERO_PRODUCT_SLIDES: HeroSlide[] = [
     label: 'Sachet Water',
     title: 'Elim Pure Flow Sachet Water',
     subtitle: '50cl Crystal-Clear UV & Ozone Sterilized Packs',
-    imageUrl: '/assets/aistudio/elim-sachet-water.png',
+    imageUrl: '/assets/products/elim-sachet-scene.jpg',
     productId: 'prod-sachet-01',
+    fitWhole: true,
     isFlier: true,
   },
   {
@@ -30,8 +31,9 @@ const HERO_PRODUCT_SLIDES: HeroSlide[] = [
     label: 'Bottled Water',
     title: 'All Sizes of Bottled Table Water',
     subtitle: '500ml, 750ml Active Sports & 1.5L Family Packs',
-    imageUrl: '/assets/aistudio/elim-bottled-water.png',
+    imageUrl: '/assets/products/elim-bottle-50cl.jpg',
     productId: 'prod-bottle-1500',
+    fitWhole: true,
     isFlier: true,
   },
   {
@@ -39,8 +41,9 @@ const HERO_PRODUCT_SLIDES: HeroSlide[] = [
     label: 'Dispenser Water',
     title: 'Elim 18.9L Dispenser Jar',
     subtitle: 'Tamper-Sealed Jars for Homes & Offices',
-    imageUrl: '/assets/aistudio/elim-dispenser-jar.png',
+    imageUrl: '/assets/products/elim-dispenser-scene.jpg',
     productId: 'prod-dispenser-19l',
+    fitWhole: true,
     isFlier: true,
   },
   {
@@ -48,8 +51,10 @@ const HERO_PRODUCT_SLIDES: HeroSlide[] = [
     label: 'Full Range',
     title: 'Elim Table Water — Quality You Trust',
     subtitle: 'NAFDAC Registered Purity Delivered Across Abuja',
-    imageUrl: '/assets/aistudio/image_6cafc13e.png',
+    imageUrl: '/assets/products/elim-product-range.jpg',
     productId: 'prod-dispenser-19l',
+    fitWhole: true,
+    isFlier: true,
   },
 ];
 
@@ -100,7 +105,7 @@ export const HeroProductShowcase: React.FC<HeroProductShowcaseProps> = ({
       {/* View Official Product Flyer Button */}
       <button
         onClick={() =>
-          onOpenFlyer(activeSlide.isFlier ? activeSlide.imageUrl : '/assets/aistudio/image_6cafc13e.png')
+          onOpenFlyer(activeSlide.imageUrl)
         }
         className="absolute top-3 right-3 z-30 px-3 py-1.5 rounded-full bg-[#102A56]/90 hover:bg-[#102A56] text-white text-[15px] font-semibold backdrop-blur-md border border-white/25 shadow-md flex items-center gap-1.5 transition cursor-pointer hover:scale-105"
         title="Click to view full official flyer"
@@ -134,7 +139,7 @@ export const HeroProductShowcase: React.FC<HeroProductShowcaseProps> = ({
                 src={slide.imageUrl}
                 alt={slide.title}
                 className={`relative w-full h-full ${
-                  slide.fitWhole ? 'object-contain pt-6 pb-32' : 'object-cover object-center'
+                  slide.fitWhole ? 'object-contain pt-14 pb-28' : 'object-cover object-center'
                 } transition-transform duration-[3600ms] ease-linear ${
                   isActive && !slide.isFlier ? 'scale-105' : 'scale-100'
                 }`}

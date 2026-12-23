@@ -6,9 +6,9 @@ import { PRODUCTS as PRODUCT_RANGE } from '../components/AboutSections';
 // Finished-product photos shown above the catalogue. Names and descriptions
 // come from the About page product list so the wording stays the same.
 const SHOWCASE = [
-  { name: 'Bottled Water', image: '/assets/aistudio/elim-bottled-water.png', fitWhole: true },
-  { name: '18.9 Ltrs Jar (Dispenser Water)', image: '/assets/aistudio/elim-dispenser-jar.png', fitWhole: true },
-  { name: 'Sachet Water', image: '/assets/aistudio/elim-sachet-water.png', fitWhole: true },
+  { name: 'Bottled Water', image: '/assets/products/elim-bottle-50cl.jpg', fitWhole: false },
+  { name: '18.9 Ltrs Jar (Dispenser Water)', image: '/assets/products/elim-dispenser-scene.jpg', fitWhole: false },
+  { name: 'Sachet Water', image: '/assets/products/elim-sachet-scene.jpg', fitWhole: false },
 ].map((item) => ({ ...item, text: PRODUCT_RANGE.find((p) => p.name === item.name)?.text ?? '' }));
 
 interface ProductsPageProps {
@@ -99,7 +99,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
       {/* Our Products: finished-product photos with descriptions */}
       <section className="space-y-5">
         <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#102A56]">Our Products</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
           {SHOWCASE.map((item) => (
             <div
               key={item.name}
@@ -219,7 +219,7 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 max-w-7xl mx-auto">
           {visibleProducts.map((product) => (
             <ProductCard
               key={product.id}

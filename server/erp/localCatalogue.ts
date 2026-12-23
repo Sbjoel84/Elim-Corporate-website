@@ -8,8 +8,9 @@ import type { Product, ProductCategory } from '../../shared/types';
 // Sachet water, the floor-standing dispenser and the hand pump still use the
 // original prototype prices (TODO: confirm before launch).
 
-const BOTTLE_PHOTO = '/assets/aistudio/elim-bottled-water.png';
-const JUG_PHOTO = '/assets/aistudio/elim-dispenser-jar.png';
+/** Bottle picture whose label shows the given size. */
+const bottlePhoto = (size: string) => `/assets/products/elim-bottle-${size}.jpg`;
+const JUG_PHOTO = '/assets/products/elim-dispenser-scene.jpg';
 /** Smallest number of dispenser bottles (19L jugs) per order line. */
 const DISPENSER_MIN_QTY = 10;
 const BOTTLED_TEXT = 'Enjoy the convenience of our portable Elim bottled water.';
@@ -47,11 +48,11 @@ function priceListItem(
 
 // Order matches the price list. shared/homeProducts.ts controls the home page.
 export const LOCAL_CATALOGUE: Product[] = [
-  priceListItem('prod-bottle-1500', 'ELM-BTL-150CL', '1.5Ltr Bottled Water', 'Bottled Water', 'Pack', 1700, BOTTLE_PHOTO, BOTTLED_TEXT),
-  priceListItem('prod-bottle-1000', 'ELM-BTL-100CL', '1Ltr Bottled Water', 'Bottled Water', 'Pack', 1000, BOTTLE_PHOTO, BOTTLED_TEXT),
-  priceListItem('prod-bottle-350', 'ELM-BTL-35CL', '35cl Bottled Water', 'Bottled Water', 'Pack', 2550, BOTTLE_PHOTO, BOTTLED_TEXT),
-  priceListItem('prod-bottle-500', 'ELM-BTL-50CL', '50cl Bottled Water', 'Bottled Water', 'Pack', 2650, BOTTLE_PHOTO, BOTTLED_TEXT),
-  priceListItem('prod-bottle-750', 'ELM-BTL-75CL', '75cl Bottled Water', 'Bottled Water', 'Pack', 1700, BOTTLE_PHOTO, BOTTLED_TEXT),
+  priceListItem('prod-bottle-1500', 'ELM-BTL-150CL', '1.5Ltr Bottled Water', 'Bottled Water', 'Pack', 1700, bottlePhoto('150cl'), BOTTLED_TEXT),
+  priceListItem('prod-bottle-1000', 'ELM-BTL-100CL', '1Ltr Bottled Water', 'Bottled Water', 'Pack', 1000, bottlePhoto('1ltr'), BOTTLED_TEXT),
+  priceListItem('prod-bottle-350', 'ELM-BTL-35CL', '35cl Bottled Water', 'Bottled Water', 'Pack', 2550, bottlePhoto('35cl'), BOTTLED_TEXT),
+  priceListItem('prod-bottle-500', 'ELM-BTL-50CL', '50cl Bottled Water', 'Bottled Water', 'Pack', 2650, bottlePhoto('50cl'), BOTTLED_TEXT),
+  priceListItem('prod-bottle-750', 'ELM-BTL-75CL', '75cl Bottled Water', 'Bottled Water', 'Pack', 1700, bottlePhoto('75cl'), BOTTLED_TEXT),
   priceListItem('prod-empty-jug', 'ELM-DSP-JUG', 'Empty Jug', 'Dispenser Water', 'Bottle', 3000, JUG_PHOTO, DISPENSER_TEXT, DISPENSER_MIN_QTY),
   priceListItem('prod-dispenser-19l', 'ELM-DSP-JUGW', 'Jug + Water', 'Dispenser Water', 'Bottle', 4200, JUG_PHOTO, DISPENSER_TEXT, DISPENSER_MIN_QTY),
   priceListItem('prod-dispenser-refill', 'ELM-DSP-REFILL', 'Dispenser Water', 'Dispenser Water', 'Bottle', 1200, JUG_PHOTO, DISPENSER_TEXT, DISPENSER_MIN_QTY),
@@ -62,7 +63,7 @@ export const LOCAL_CATALOGUE: Product[] = [
     category: 'Sachet Water',
     description:
       'Treated with multi-stage sand, carbon, and micron filtration followed by UV sterilization. Packaged in food-grade film for optimal freshness and daily hydration.',
-    image: '/assets/aistudio/elim-sachet-water.png',
+    image: '/assets/products/elim-sachet-scene.jpg',
     additionalImages: [
       '/assets/aistudio/ESS07834_eb5d98d0.jpg',
     ],

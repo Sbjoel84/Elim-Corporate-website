@@ -75,7 +75,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         <div className="relative w-full px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             {/* Left Column: Heading, Subheading & CTAs */}
-            <div className="lg:col-span-7 space-y-6">
+            <div className="lg:col-span-6 space-y-6">
               {/* Small Uppercase Introductory Label */}
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 backdrop-blur-md shadow-2xs">
                 <span className="w-2 h-2 rounded-full bg-[#60A5FA]"></span>
@@ -136,7 +136,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
 
             {/* Right Column: Animated Elim Table Water Products Showcase (Sachet, Bottled & Dispenser) */}
-            <div className="lg:col-span-5 relative flex justify-center">
+            <div className="lg:col-span-6 relative flex justify-center">
               <HeroProductShowcase
                 onOpenFlyer={(imgUrl) => setActiveFlyerImg(imgUrl)}
                 onQuickOrder={(productId) => onBookOrder(productId)}
@@ -217,7 +217,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
 
         {/* Product & price cards (products listed in shared/homeProducts.ts) */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5 max-w-5xl mx-auto">
           {homeProducts.map((item) => {
             const variant = item.variants.find((v) => v.isDefault) ?? item.variants[0];
             return (
@@ -306,15 +306,15 @@ export const HomePage: React.FC<HomePageProps> = ({
         <div className="w-full bg-white rounded-3xl p-6 sm:p-10 lg:p-12 border border-[#E1E8F0] shadow-sm">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             {/* Left: Factory cleanroom / Experience flyer frame */}
-            <div className="lg:col-span-5 relative flex justify-center">
-              <div className="relative w-full max-w-md aspect-[1/1.05] rounded-2xl overflow-hidden shadow-md border-4 border-[#F5F7FA] group">
+            <div className="lg:col-span-6 relative flex justify-center">
+              <div className="relative w-full max-w-2xl aspect-3/2 rounded-2xl overflow-hidden shadow-md border-4 border-[#F5F7FA] group">
                 <img
-                  src="/assets/aistudio/image_b039644a.png"
-                  alt="Elim Table Water products flyer"
+                  src="/assets/products/elim-product-range.jpg"
+                  alt="Elim Table Water range: sachet, bottled and 18.9 litre dispenser water"
                   className="w-full h-full object-cover"
                 />
                 <button
-                  onClick={() => setActiveFlyerImg('/assets/aistudio/image_b039644a.png')}
+                  onClick={() => setActiveFlyerImg('/assets/products/elim-product-range.jpg')}
                   className="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-[#102A56]/80 text-white text-[15px] font-semibold backdrop-blur-md shadow-sm hover:bg-[#102A56] transition"
                 >
                   Enlarge Flyer
@@ -323,7 +323,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
 
             {/* Right: R&D & Quality Operations Content */}
-            <div className="lg:col-span-7 space-y-6">
+            <div className="lg:col-span-6 space-y-6">
               <div className="space-y-1">
                 <span className="text-[#2563D9] font-bold text-xs uppercase tracking-widest block">
                   RESEARCH & DEVELOPMENT • QUALITY ASSURANCE

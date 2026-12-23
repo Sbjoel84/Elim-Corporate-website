@@ -256,6 +256,9 @@ function printBanner(p: number) {
   for (const url of network) console.log(`  ${green('➜')}  ${bold('Network:')} ${cyan(url)}`);
   console.log(dim('     Ctrl+Click a link to open it. Press Ctrl+C to stop.'));
   console.log('');
+  getErpAdapter()
+    .then((a) => console.log(`  ${green('➜')}  ${bold('Bookings are saved in:')} ${a.name}\n`))
+    .catch((e) => console.log(`  Order system is not set up: ${e.message}\n`));
 }
 
 start();

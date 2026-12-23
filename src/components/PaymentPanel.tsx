@@ -3,9 +3,9 @@ import { Upload } from 'lucide-react';
 import type { PublicOrder } from '../../shared/types';
 import { api, ApiError } from '../lib/api';
 
-const MAX_BYTES = 4 * 1024 * 1024;
+export const MAX_BYTES = 4 * 1024 * 1024;
 
-function toBase64(file: File): Promise<string> {
+export function toBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '');

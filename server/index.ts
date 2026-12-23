@@ -46,6 +46,17 @@ setInterval(() => {
 // --- API --------------------------------------------------------------------
 const api = express.Router();
 
+// Where customers transfer to, shown on the booking form before they submit.
+// Sample account until the real one is set in the environment.
+api.get('/payment-details', (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({
+    bankName: process.env.BANK_NAME || 'Sample Bank (demo only)',
+    accountName: process.env.BANK_ACCOUNT_NAME || 'Elim Table Water Ltd',
+    accountNumber: process.env.BANK_ACCOUNT_NUMBER || '0123456789',
+  });
+});
+
 api.get('/products', async (_req, res, next) => {
   try {
     const erp = await getErpAdapter();

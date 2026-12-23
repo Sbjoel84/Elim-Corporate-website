@@ -25,6 +25,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  getPaymentDetails: () =>
+    request<{ bankName: string; accountName: string; accountNumber: string }>('/payment-details'),
+
   getProducts: () => request<Product[]>('/products'),
 
   createOrder: (order: OrderRequest) =>

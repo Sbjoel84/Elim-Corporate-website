@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   X,
   CheckCircle2,
@@ -20,7 +20,7 @@ import {
 import type { CartItem, CustomerInfo, DeliveryMethod, PublicOrder } from '../../shared/types';
 import { calculateDeliveryFee, FACTORY_ADDRESS, findDeliveryZone } from '../../shared/pricing';
 import { DeliveryZoneSelect } from './DeliveryZoneSelect';
-import { PaymentPanel } from './PaymentPanel';
+import { MAX_BYTES, PaymentPanel, toBase64 } from './PaymentPanel';
 import { api, ApiError } from '../lib/api';
 
 interface CheckoutModalProps {
@@ -63,6 +63,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [copiedRef, setCopiedRef] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const [bank, setBank] = useState<{ bankName: string; accountName: string; accountNumber: string } | null>(null);
+  useEffect(() => {
+    if (isOpen && !bank) api.getPaymentDetails().then(setBank).catch(() => undefined);
+  }, [isOpen, bank]);
+
   if (!isOpen) return null;
 
   // Estimate only: the server recalculates prices and fees from the catalogue.
@@ -73,6 +79,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   const handleClose = () => {
     setCompletedOrder(null);
+    setReceiptFile(null);
     setErrorMsg('');
     onClose();
   };
@@ -98,9 +105,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       return;
     }
 
+    if (receiptFile && receiptFile.size > MAX_BYTES) {
+      setErrorMsg('The receipt file must be 4 MB or smaller.');
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      const order = await api.createOrder({
+      let order = await api.createOrder({
         customer: {
           ...formData,
           deliveryMethod,
@@ -109,6 +121,19 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         },
         items: items.map((i) => ({ productId: i.productId, variantId: i.variantId, quantity: i.quantity })),
       });
+      // A receipt chosen on the form goes with the booking.
+      if (receiptFile) {
+        try {
+          order = await api.uploadReceipt(
+            order.orderReference,
+            order.customer.phoneNumber,
+            receiptFile.name,
+            await toBase64(receiptFile)
+          );
+        } catch {
+          /* booking is saved; the confirmation lets them upload again */
+        }
+      }
       setCompletedOrder(order);
       onOrderCompleted(order);
     } catch (err) {
@@ -513,6 +538,41 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   <span>Estimated Total Amount:</span>
                   <span className="text-[#2563D9] text-base">₦{totalAmount.toLocaleString()}</span>
                 </div>
+              </div>
+
+              {/* Payment: receipt can go with the booking */}
+              <div className="bg-[#F5F7FA] p-4 rounded-xl border border-[#E1E8F0] space-y-3 text-xs text-[#102A56]">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                  4. Payment (full payment is required before delivery)
+                </h4>
+                <p>
+                  Pay <strong>₦{totalAmount.toLocaleString()}</strong> by bank transfer
+                  {bank ? (
+                    <>
+                      {' '}to <strong>{bank.accountName}</strong>, {bank.bankName},{' '}
+                      <strong className="font-mono">{bank.accountNumber}</strong>.
+                    </>
+                  ) : (
+                    '. Call +234 816 639 9794 for the account.'
+                  )}{' '}
+                  Then attach your receipt below.
+                </p>
+                <label className="flex items-center justify-between gap-3 w-full px-3 py-2.5 bg-white border border-dashed border-[#2563D9] rounded-lg cursor-pointer hover:bg-[#EAF4FF]">
+                  <span className="font-semibold text-[#2563D9]">Attach payment receipt (JPG, PNG or PDF)</span>
+                  <span className="text-[#536174] truncate max-w-[45%]">
+                    {receiptFile ? receiptFile.name : 'No file chosen'}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,application/pdf"
+                    aria-label="Payment receipt"
+                    onChange={(e) => setReceiptFile(e.target.files?.[0] ?? null)}
+                    className="sr-only"
+                  />
+                </label>
+                <p className="text-[#536174]">
+                  Paid already? Attach it now. You can also upload it later from Track Order.
+                </p>
               </div>
 
               {/* Submit Buttons */}
